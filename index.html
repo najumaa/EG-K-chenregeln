@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Küchenregeln">
+  <title>Küchenregeln</title>
+  <style>
+    :root {
+      --primary: #3b5bdb;
+      --green: #2f9e44;
+      --red: #e03131;
+      --blue: #1c7ed6;
+      --whatsapp: #25d366;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      color: #1a1a2e;
+      background: #f5f6fa;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
+    }
+    a { touch-action: manipulation; }
+
+    /* ── Progress bar ── */
+    #progress {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: 3px; width: 0%;
+      background: var(--primary);
+      transition: width .2s ease;
+    }
+    #progress-label {
+      position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 40;
+      font-size: 0.75rem; color: #888;
+    }
+
+    /* ── Lang toggle (klein, oben rechts) ── */
+    #lang-toggle {
+      position: fixed; top: calc(10px + env(safe-area-inset-top, 0px));
+      right: calc(12px + env(safe-area-inset-right, 0px)); z-index: 40;
+      display: flex; gap: 4px;
+      background: #fff; padding: 4px; border-radius: 9px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+    #lang-toggle button {
+      border: none; background: transparent; color: var(--primary);
+      font-weight: 700; font-size: 0.8rem;
+      min-width: 44px; min-height: 36px;
+      padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    #lang-toggle button.active { background: var(--primary); color: #fff; }
+    .hidden { display: none !important; }
+
+    /* ── Steps ── */
+    #app { min-height: 100vh; min-height: 100svh; min-height: 100dvh; }
+    .step {
+      display: none; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: calc(68px + env(safe-area-inset-top, 0px)) 18px calc(110px + env(safe-area-inset-bottom, 0px));
+      gap: 1rem;
+    }
+    .step.active { display: flex; animation: fadein .2s ease both; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (max-height: 620px) {
+      .step {
+        justify-content: flex-start; overflow-y: auto;
+        padding-top: calc(72px + env(safe-area-inset-top, 0px));
+        overscroll-behavior: contain;
+      }
+    }
+    .step-content {
+      max-width: min(94vw, 620px); width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    }
+    .step h1, .step .lead, .step .rule-text { text-wrap: balance; }
+
+    /* ── Sprachauswahl ── */
+    .lang-choice {
+      width: min(380px, 88vw); min-height: 72px;
+      font-size: 1.45rem; font-weight: 700;
+      border: none; border-radius: 16px; cursor: pointer;
+      background: var(--primary); color: #fff;
+      box-shadow: 0 4px 14px rgba(59,91,219,.3);
+    }
+    .lang-choice.secondary { background: #fff; color: var(--primary); box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+
+    /* ── Texte ── */
+    .step h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
+    .step .lead { font-size: clamp(1rem, 2.8vw, 1.2rem); color: #555; }
+    .step .rule-text { font-size: clamp(1.05rem, 3vw, 1.45rem); font-weight: 500; }
+    .rule-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.1rem; height: 2.1rem; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-weight: 700; font-size: 1rem;
+    }
+    .step-label {
+      font-size: 0.8rem; letter-spacing: .08em; text-transform: uppercase;
+      color: #999; font-weight: 700;
+    }
+
+    /* ── Bilder (mobil-first) ── */
+    .step-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; width: 100%; }
+    .step-imgs figure { max-width: 340px; width: 100%; }
+    .step-imgs img {
+      width: 100%; height: auto; max-height: 42vh; object-fit: cover;
+      border-radius: 12px; border: 3px solid transparent; display: block;
+    }
+    @media (min-width: 560px) {
+      .step-imgs figure { width: 45%; min-width: 200px; max-width: 280px; }
+      .step-imgs img { max-height: 34vh; }
+    }
+    .step-imgs img.negative { border-color: var(--red); }
+    .step-imgs img.positive { border-color: var(--green); }
+    .step-imgs img.info { border-color: var(--blue); }
+    .step-imgs figcaption { font-size: .78rem; color: #666; margin-top: .3rem; }
+    .img-placeholder {
+      border: 2px dashed #ccc; border-radius: 10px;
+      padding: 2rem 1rem; color: #999; font-size: .9rem;
+    }
+
+    /* ── Ablauf-Liste (about-Step) ── */
+    .flow-list { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 340px; }
+    .flow-item {
+      display: flex; align-items: center; gap: .75rem;
+      background: #fff; border-radius: 12px; padding: .8rem 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07); font-weight: 600;
+    }
+    .flow-ico { font-size: 1.4rem; }
+
+    /* ── Quiz ── */
+    .quiz-options { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 480px; }
+    .quiz-option {
+      min-height: 52px; text-align: left; padding: .75rem 1rem;
+      border: 2px solid #ddd; border-radius: 12px; background: #fff;
+      cursor: pointer; font-size: 1rem;
+    }
+    .quiz-option:hover { border-color: var(--primary); }
+    .quiz-option.selected { border-color: var(--primary); background: #edf2ff; }
+    .quiz-option.correct { border-color: var(--green); background: #ebfbee; }
+    .quiz-option.wrong { border-color: var(--red); background: #fff5f5; }
+    .quiz-feedback { font-weight: 700; font-size: 1.1rem; min-height: 1.4em; }
+    .quiz-feedback.ok { color: var(--green); }
+    .quiz-feedback.no { color: var(--red); }
+
+    /* ── Ergebnis ── */
+    .result-emoji { font-size: 3.2rem; }
+    .whatsapp-btn {
+      display: inline-block; min-height: 56px; padding: .9rem 1.8rem;
+      background: var(--whatsapp); color: #fff; text-decoration: none;
+      border-radius: 14px; font-weight: 700; font-size: 1.15rem;
+      box-shadow: 0 4px 14px rgba(37,211,102,.35);
+    }
+    .whatsapp-btn:hover { background: #1fb955; }
+    .btn-plain {
+      min-height: 52px; padding: .7rem 1.3rem;
+      border: 2px solid #ccc; background: #fff; color: #333;
+      border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem;
+    }
+    .btn-plain:hover { border-color: #999; }
+
+    /* ── Bottom Nav ── */
+    #nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: flex; gap: 12px;
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+      box-shadow: 0 -1px 6px rgba(0,0,0,.08);
+    }
+    #nav button {
+      flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 700;
+      border: none; border-radius: 12px; cursor: pointer;
+    }
+    #nav .btn-back { flex: 0 0 auto; background: #e9ecef; color: #333; padding: 0 1.2rem; }
+    #nav .btn-next { background: var(--primary); color: #fff; }
+    #nav .btn-next:hover { background: #2f4ac0; }
+    #nav button:disabled { background: #d8dbe2; color: #999; cursor: default; }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div id="progress-label"></div>
+  <div id="lang-toggle" class="hidden">
+    <button data-lang="de">DE</button>
+    <button data-lang="en">EN</button>
+  </div>
+
+  <main id="app"></main>
+
+  <nav id="nav" class="hidden">
+    <button id="btn-back" class="btn-back">← Zurück</button>
+    <button id="btn-next" class="btn-next">Weiter →</button>
+  </nav>
+
+  <script>
+    const CONFIG = {
+      whatsappLink: "https://chat.whatsapp.com/DEIN-LINK-HIER",
+      siteTitle: { de: "Küchenregeln – Wohnheim", en: "Kitchen Rules – Dorm" },
+
+      rules: [
+        {
+          id: "rule-1",
+          de: "Dreckiges Geschirr nach dem Essen direkt abspülen.",
+          en: "Wash dirty dishes immediately after eating.",
+          images: []
+        },
+        {
+          id: "rule-2",
+          de: "Abgespültes Geschirr direkt trocknen und NICHT im Abtropfgitter stehen lassen.",
+          en: "Dry dishes immediately after washing. Do NOT leave them in the drying rack.",
+          images: [
+            { src: "images/abtrocknen-schlecht.jpg", alt: { de: "Negativbeispiel: Geschirr im Abtropfgitter", en: "Wrong: dishes left in drying rack" }, type: "negative" }
+          ]
+        },
+        {
+          id: "rule-3",
+          de: "Jeder nutzt sein eigenes Geschirrtuch und wäscht es nach eigenem Ermessen.",
+          en: "Everyone uses their own dish towel and washes it whenever they like.",
+          images: [
+            { src: "images/geschirrtuer-ort.jpg", alt: { de: "Ort der Geschirrtücher", en: "Location of dish towels" }, type: "info" },
+            { src: "images/geschirrtuer-waeschekorb.jpg", alt: { de: "Wäschekorb für dreckige Geschirrtücher", en: "Laundry basket for dirty dish towels" }, type: "info" }
+          ]
+        },
+        {
+          id: "rule-4",
+          de: "Oberflächen, Tisch, Herd und Ofen nach dem Nutzen sauber machen und von Fett befreien (auch Toaster, Kaffeemaschine etc.).",
+          en: "Clean surfaces, table, stove and oven after use. Remove grease (including toaster, coffee machine, etc.).",
+          images: []
+        },
+        {
+          id: "rule-5",
+          de: "Müll trennen.",
+          en: "Sort your waste.",
+          images: [
+            { src: "images/muell-bio.jpg", alt: { de: "Biomüll", en: "Organic waste" }, type: "info" },
+            { src: "images/muell-plastik.jpg", alt: { de: "Plastikmüll", en: "Plastic waste" }, type: "info" },
+            { src: "images/muell-papier.jpg", alt: { de: "Papiermüll", en: "Paper waste" }, type: "info" }
+          ]
+        },
+        {
+          id: "rule-6",
+          de: "Yogurtbecher, Sahnebecher und ähnliche Behälter VOR dem Wegwerfen auswaschen und im Abtropfgitter zum Trocknen stellen. (Das ist das EINZIGE, was im Abtropfgitter stehen darf.)",
+          en: "Rinse out yogurt cups, sour cream containers and similar BEFORE throwing them away, and place them in the drying rack to dry. (This is the ONLY thing allowed in the drying rack.)",
+          images: [
+            { src: "images/behaelter-abtropfgitter.jpg", alt: { de: "Ausgewaschene Behälter im Abtropfgitter", en: "Rinsed containers in the drying rack" }, type: "positive" }
+          ]
+        }
+      ],
+
+      additionalInfo: [
+        {
+          de: "Es gibt einen Küchendienst, der 2 Wochen lang ist und immer durchrotiert unter den Bewohnern der jeweiligen Küche. Die aktuelle Dienstplanung findest du auf dem Aushang in der Küche.",
+          en: "There is a kitchen duty that lasts 2 weeks and rotates among the residents of the respective kitchen. Find the current schedule on the notice board in the kitchen.",
+          images: [
+            { src: "images/aushang-kueche.jpg", alt: { de: "Aushang / Dienstplan in der Küche", en: "Notice board / duty schedule in the kitchen" }, type: "info" }
+          ]
+        },
+        {
+          de: "Einmal im Semester findet ein gemeinsamer großer Stockwerksputz statt, bei dem unter anderem die Küche gemeinsam geputzt wird.",
+          en: "Once per semester there is a big floor cleaning where everyone cleans the kitchen together.",
+          images: []
+        }
+      ],
+
+      quiz: {
+        passThreshold: 4,
+        questions: []
+        // Beispiel-Eintrag (deaktiviert, bis ich Fragen formuliert habe):
+        // {
+        //   de: "Was darf im Abtropfgitter stehen?",
+        //   en: "What is allowed in the drying rack?",
+        //   options: {
+        //     de: ["Abgespültes Geschirr", "Nur ausgewaschene Behälter", "Alles", "Geschirrtücher"],
+        //     en: ["Washed dishes", "Only rinsed-out containers", "Everything", "Dish towels"]
+        //   },
+        //   correct: 1
+        // }
+      }
+    };
+
+    // ── Steps (flache Liste, Index = currentStep) ──
+    function buildSteps() {
+      const s = [];
+      s.push({ type: "lang" });
+      s.push({ type: "welcome" });
+      s.push({ type: "about" });
+      CONFIG.rules.forEach((rule, i) => s.push({ type: "rule", rule, idx: i }));
+      CONFIG.additionalInfo.forEach((item, i) => s.push({ type: "info", item, idx: i }));
+      s.push({ type: "quizIntro" });
+      (CONFIG.quiz.questions || []).forEach((q, i) => s.push({ type: "quizQ", q, idx: i }));
+      s.push({ type: "result" });
+      return s;
+    }
+    const STEPS = buildSteps();
+    const FIRST_RULE_STEP = 2 + CONFIG.rules.length; // nach lang+welcome+about
+    const FIRST_QUIZ_Q_STEP = 3 + CONFIG.rules.length + CONFIG.additionalInfo.length; // nach quizIntro
+
+    // ── State ──
+    let lang = null;      // "de" | "en" – null = Sprachauswahl
+    let currentStep = 0;
+    const quiz = { sel: {}, shown: {} }; // pro Fragen-Index
+
+    // ── Helpers ──
+    function t(obj) {
+      if (typeof obj === "string") return obj;
+      const L = lang || "de";
+      return obj[L] || obj.de || "";
+    }
+    function isDe() { return (lang || "de") === "de"; }
+    function escapeHtml(str) {
+      const d = document.createElement("div");
+      d.textContent = str;
+      return d.innerHTML;
+    }
+    function resetQuiz() { quiz.sel = {}; quiz.shown = {}; }
+
+    // ── Step-Renderer ──
+    function stepHtml(step) {
+      switch (step.type) {
+
+        case "lang":
+          return `<div class="step-content">
+            <p class="step-label">Sprache wählen · Choose language</p>
+            <button class="lang-choice" data-lang="de">Deutsch</button>
+            <button class="lang-choice secondary" data-lang="en">English</button>
+          </div>`;
+
+        case "welcome":
+          return `<div class="step-content">
+            <div class="result-emoji">👋</div>
+            <h1>${isDe() ? "Willkommen im EG!" : "Welcome to the floor!"}</h1>
+            <p class="lead">${isDe()
+              ? "Bevor du in unsere WhatsApp-Gruppe kommst, lies bitte unsere Küchenregeln."
+              : "Before joining our WhatsApp group, please read our kitchen rules."}</p>
+          </div>`;
+
+        case "rule": {
+          const r = step.rule;
+          const imgs = (r.images || []).map(img => `
+            <figure>
+              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(t(img.alt))}" class="${img.type}" loading="lazy">
+              <figcaption>${escapeHtml(t(img.alt))}</figcaption>
+            </figure>`).join("");
+          return `<div class="step-content">
+            <p class="step-label">${isDe() ? "Regel" : "Rule"} ${step.idx + 1} von ${CONFIG.rules.length}</p>
+            <div class="rule-num">${step.idx + 1}</div>
+            <p class="rule-text">${escapeHtml(t(r))}</p>
+            ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
+          </div>`;
+        }
+
+        case "info": {
+          const it = step.item;
+          const imgs = (it.images || []).map(img => `
+            <figure>
+              <img src="${escapeHtml(img.src)}" alt="${escapeHtml(t(img.alt))}" class="${img.type}" loading="lazy">
+              <figcaption>${escapeHtml(t(img.alt))}</figcaption>
+            </figure>`).join("");
+          return `<div class="step-content">
+            <p class="step-label">${isDe() ? "Zusätzliches" : "Additional info"}</p>
+            <p class="rule-text">${escapeHtml(t(it))}</p>
+            ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
+          </div>`;
+        }
+
+        case "about":
+          return `<div class="step-content">
+            <div class="result-emoji">📋</div>
+            <h1>${isDe() ? "Was ist das hier?" : "What is this?"}</h1>
+            <p class="lead">
+              ${isDe()
+                ? "In diesem kurzen Durchgang siehst du die Küchenregeln unseres Wohnheims, beantwortest danach einen kleinen Test zu den Regeln und bekommst dann Zugang zu unserer WhatsApp-Gruppe."
+                : "In this short walkthrough you'll see our dorm's kitchen rules, then answer a small quiz about them, and finally get access to our WhatsApp group."}
+            </p>
+            <div class="flow-list">
+              <div class="flow-item"><span class="flow-ico">📖</span><span>${isDe() ? "Regeln lesen" : "Read the rules"}</span></div>
+              <div class="flow-item"><span class="flow-ico">📝</span><span>${isDe() ? "Kleines Quiz" : "Quick quiz"}</span></div>
+              <div class="flow-item"><span class="flow-ico">💬</span><span>${isDe() ? "WhatsApp-Gruppe" : "WhatsApp group"}</span></div>
+            </div>
+          </div>`;
+
+        case "quizIntro":
+          return `<div class="step-content">
+            <div class="result-emoji">📝</div>
+            <h1>${isDe() ? "Kurz-Test" : "Quick Quiz"}</h1>
+            <p class="lead">${isDe()
+              ? "Beweis, dass du die Regeln gelesen hast."
+              : "Proof that you've read the rules."}</p>
+          </div>`;
+
+        case "quizQ": {
+          const q = step.q;
+          const qi = step.idx;
+          const selected = quiz.sel[qi];
+          const shown = !!quiz.shown[qi];
+          const options = q.options[lang || "de"].map((opt, idx) => {
+            let cls = "quiz-option";
+            if (shown) {
+              cls += (idx === q.correct) ? " correct" : (idx === selected ? " wrong" : "");
+            } else if (idx === selected) {
+              cls += " selected";
+            }
+            return `<button class="${cls}" data-quiz-opt="${idx}" ${shown ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+          }).join("");
+          let feedback = "";
+          if (shown) {
+            const ok = selected === q.correct;
+            feedback = `<p class="quiz-feedback ${ok ? "ok" : "no"}">${
+              ok ? (isDe() ? "✓ Richtig!" : "✓ Correct!")
+                 : (isDe() ? "✗ Leider falsch." : "✗ Not quite.")
+            }</p>`;
+          }
+          return `<div class="step-content">
+            <p class="step-label">${isDe() ? "Frage" : "Question"} ${qi + 1} von ${(CONFIG.quiz.questions || []).length}</p>
+            <p class="rule-text">${escapeHtml(t(q))}</p>
+            <div class="quiz-options">${options}</div>
+            ${feedback}
+          </div>`;
+        }
+
+        case "result": {
+          const qs = CONFIG.quiz.questions || [];
+          const score = qs.filter((q, i) => quiz.sel[i] === q.correct).length;
+          const passed = qs.length === 0 || score >= CONFIG.quiz.passThreshold;
+          if (passed) {
+            return `<div class="step-content">
+              <div class="result-emoji">🎉</div>
+              <h1>${isDe() ? "Bestanden!" : "Passed!"}</h1>
+              <p class="lead">${isDe() ? `${score}/${qs.length} richtig – willkommen in der Gruppe!` : `${score}/${qs.length} correct – welcome to the group!`}</p>
+              <a class="whatsapp-btn" href="${CONFIG.whatsappLink}" target="_blank" rel="noopener noreferrer">
+                ${isDe() ? "Nach WhatsApp" : "Go to WhatsApp"}
+              </a>
+            </div>`;
+          }
+          return `<div class="step-content">
+            <div class="result-emoji">😕</div>
+            <h1>${isDe() ? "Leider nicht." : "Not quite."}</h1>
+            <p class="lead">${isDe() ? `${score}/${qs.length} richtig (benötigt: ${CONFIG.quiz.passThreshold}).` : `${score}/${qs.length} correct (needed: ${CONFIG.quiz.passThreshold}).`}</p>
+            <button class="btn-plain" data-act="retry-quiz">${isDe() ? "Nochmal versuchen" : "Try again"}</button>
+            <button class="btn-plain" data-act="re-read">${isDe() ? "Regeln erneut lesen" : "Re-read the rules"}</button>
+          </div>`;
+        }
+
+        default:
+          return "";
+      }
+    }
+
+    // ── Navigation-Logik ──
+    function getNav(step) {
+      switch (step.type) {
+        case "lang":
+          return { back: false, next: false };
+        case "welcome":
+          return { back: false, next: { label: isDe() ? "Los geht's" : "Let's go" } };
+        case "quizIntro":
+          return { back: true, next: { label: isDe() ? "Start" : "Start" } };
+        case "quizQ": {
+          const selected = quiz.sel[step.idx] !== undefined;
+          const shown = !!quiz.shown[step.idx];
+          const isLastQ = step.idx === (CONFIG.quiz.questions || []).length - 1;
+          const nextLabel = shown
+            ? (isDe() ? "Weiter" : "Next")
+            : (isDe() ? "Weiter" : "Next");
+          return { back: true, next: { label: nextLabel, disabled: !selected && !shown } };
+        }
+        case "result":
+          return { back: true, next: false };
+        default:
+          return { back: (currentStep > 1), next: { label: isDe() ? "Weiter" : "Next" } };
+      }
+    }
+
+    // ── Render ──
+    function render() {
+      document.title = t(CONFIG.siteTitle);
+      document.documentElement.lang = lang || "de";
+
+      const app = document.getElementById("app");
+      const step = STEPS[currentStep];
+      app.innerHTML = `<section class="step active">${stepHtml(step)}</section>`;
+
+      // Sprache-Umschalter oben rechts (nicht auf Sprachauswahl)
+      const toggle = document.getElementById("lang-toggle");
+      toggle.classList.toggle("hidden", step.type === "lang" || !lang);
+      toggle.querySelectorAll("[data-lang]").forEach(b =>
+        b.classList.toggle("active", b.dataset.lang === lang));
+
+      // Progress
+      const prog = document.getElementById("progress");
+      const label = document.getElementById("progress-label");
+      if (step.type === "lang" || !lang) {
+        prog.style.width = "0%";
+        label.textContent = "";
+      } else {
+        prog.style.width = Math.round((currentStep / (STEPS.length - 1)) * 100) + "%";
+        label.textContent = (lang === "de" ? "Schritt" : "Step") + " " + currentStep + " / " + (STEPS.length - 1);
+      }
+
+      // Bottom Nav
+      const nav = document.getElementById("nav");
+      const bBack = document.getElementById("btn-back");
+      const bNext = document.getElementById("btn-next");
+      const navCfg = getNav(step);
+      nav.classList.toggle("hidden", !navCfg.back && !navCfg.next);
+      if (navCfg.back) {
+        nav.classList.remove("hidden");
+        bBack.classList.remove("hidden");
+        bBack.textContent = "← " + (lang === "en" ? "Back" : "Zurück");
+      } else {
+        bBack.classList.add("hidden");
+      }
+      if (navCfg.next) {
+        nav.classList.remove("hidden");
+        bNext.classList.remove("hidden");
+      bNext.textContent = (navCfg.label || (isDe() ? "Weiter" : "Next")) + (step.type === "welcome" || step.type === "quizIntro" ? "" : " →");
+      bNext.disabled = !!navCfg.next.disabled;
+      } else {
+        bNext.classList.add("hidden");
+      }
+
+      bindEvents();
+    }
+
+    function goNext() {
+      const step = STEPS[currentStep];
+      if (step.type === "quizQ" && quiz.sel[step.idx] !== undefined && !quiz.shown[step.idx]) {
+        quiz.shown[step.idx] = true; // Feedback anzeigen, bleibt auf demselben Step
+        render();
+        return;
+      }
+      if (currentStep < STEPS.length - 1) currentStep++;
+      render();
+    }
+
+    function goBack() {
+      if (currentStep > 1) currentStep--;
+      render();
+    }
+
+    // ── Events ──
+    function bindEvents() {
+      // Sprachauswahl
+      document.querySelectorAll(".lang-choice[data-lang]").forEach(b =>
+        b.addEventListener("click", () => {
+          lang = b.dataset.lang;
+          resetQuiz();
+          currentStep = 1;
+          render();
+        }));
+
+      // kleines Umschalten oben rechts
+      document.querySelectorAll("#lang-toggle [data-lang]").forEach(b =>
+        b.addEventListener("click", () => {
+          if (b.dataset.lang === lang) return;
+          lang = b.dataset.lang;
+          render();
+        }));
+
+      // Quiz-Antworten
+      document.querySelectorAll("[data-quiz-opt]").forEach(b =>
+        b.addEventListener("click", () => {
+          const step = STEPS[currentStep];
+          if (step.type !== "quizQ" || quiz.shown[step.idx]) return;
+          quiz.sel[step.idx] = parseInt(b.dataset.quizOpt, 10);
+          render();
+        }));
+
+      // Ergebnis-Buttons
+      const retry = document.querySelector('[data-act="retry-quiz"]');
+      if (retry) retry.addEventListener("click", () => {
+        resetQuiz();
+        currentStep = FIRST_QUIZ_Q_STEP;
+        render();
+      });
+      const reread = document.querySelector('[data-act="re-read"]');
+      if (reread) reread.addEventListener("click", () => {
+        resetQuiz();
+        currentStep = FIRST_RULE_STEP;
+        render();
+      });
+    }
+
+    document.getElementById("btn-next").addEventListener("click", goNext);
+    document.getElementById("btn-back").addEventListener("click", goBack);
+
+    // ── Swipe (links = weiter, rechts = zurück) ──
+    let touchX = null, touchY = null;
+    document.getElementById("app").addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    document.getElementById("app").addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      touchX = touchY = null;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 80) return;
+      if (dx < 0) goNext();
+      else goBack();
+    }, { passive: true });
+
+    // Bild-Platzhalter, falls Datei fehlt
+    document.getElementById("app").addEventListener("error", e => {
+      if (e.target.tagName !== "IMG") return;
+      const div = document.createElement("div");
+      div.className = "img-placeholder";
+      div.textContent = "📷 " + (isDe() ? "Bild folgt" : "Image coming soon");
+      const fig = e.target.closest("figure");
+      if (fig) { if (fig.querySelector("figcaption")) fig.replaceChild(div, e.target); else fig.replaceWith(div); }
+      else e.target.replaceWith(div);
+    }, true);
+
+    render();
+  </script>
+</body>
+</html>
