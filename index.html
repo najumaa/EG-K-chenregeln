@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#fff">
+  <meta name="theme-color" content="#f4f6fb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,18 +12,29 @@
   <style>
     :root {
       --primary: #3b5bdb;
+      --primary-dark: #2f4ac0;
+      --primary-soft: #eef2ff;
       --green: #2f9e44;
+      --green-dark: #2b8a3e;
+      --green-soft: #ebfbee;
       --red: #e03131;
+      --red-dark: #c92a2a;
+      --red-soft: #fff5f5;
       --blue: #1c7ed6;
       --whatsapp: #25d366;
+      --ink: #16213a;
+      --muted: #5f6b7a;
+      --border: #e3e8f0;
+      --card: #ffffff;
+      --bg: #f4f6fb;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55;
-      color: #1a1a2e;
-      background: #f5f6fa;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
       -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
@@ -32,34 +43,42 @@
       font-family: inherit;
       touch-action: manipulation;
       -webkit-user-select: none; user-select: none;
+      color: inherit;
     }
     a { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(59, 91, 219, .45);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+    button:active:not(:disabled) { transform: scale(.985); }
 
     /* ── Progress bar ── */
     #progress {
       position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-      height: 3px; width: 0%;
+      height: 4px; width: 0%;
       background: var(--primary);
-      transition: width .2s ease;
+      transition: width .25s ease;
     }
     #progress-label {
-      position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 40;
-      font-size: 0.75rem; color: #888;
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px; z-index: 40;
+      font-size: 0.8rem; font-weight: 600; color: var(--muted);
     }
 
-    /* ── Lang toggle (klein, oben rechts) ── */
+    /* ── Language toggle (small, top right) ── */
     #lang-toggle {
-      position: fixed; top: calc(10px + env(safe-area-inset-top, 0px));
+      position: fixed; top: calc(8px + env(safe-area-inset-top, 0px));
       right: calc(12px + env(safe-area-inset-right, 0px)); z-index: 40;
-      display: flex; gap: 4px;
-      background: #fff; padding: 4px; border-radius: 9px;
-      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+      display: flex; gap: 2px;
+      background: var(--card); padding: 3px; border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(20, 30, 60, .10);
     }
     #lang-toggle button {
       border: none; background: transparent; color: var(--primary);
-      font-weight: 700; font-size: 0.8rem;
-      min-width: 44px; min-height: 36px;
-      padding: 5px 10px; border-radius: 6px; cursor: pointer;
+      font-weight: 800; font-size: 0.9rem;
+      min-width: 46px; min-height: 44px;
+      padding: 6px 12px; border-radius: 9px; cursor: pointer;
     }
     #lang-toggle button.active { background: var(--primary); color: #fff; }
     .hidden { display: none !important; }
@@ -70,55 +89,93 @@
       display: none; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
       flex-direction: column; align-items: center; justify-content: center;
       text-align: center;
-      padding: calc(68px + env(safe-area-inset-top, 0px)) 18px calc(110px + env(safe-area-inset-bottom, 0px));
-      gap: 1rem;
+      padding: calc(72px + env(safe-area-inset-top, 0px)) 20px calc(116px + env(safe-area-inset-bottom, 0px));
+      gap: 1.1rem;
     }
-    .step.active { display: flex; animation: fadein .2s ease both; }
-    @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .step.active { display: flex; animation: fadein .22s ease both; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (max-height: 620px) {
       .step {
         justify-content: flex-start; overflow-y: auto;
-        padding-top: calc(72px + env(safe-area-inset-top, 0px));
+        padding-top: calc(76px + env(safe-area-inset-top, 0px));
         overscroll-behavior: contain;
       }
     }
     .step-content {
       max-width: min(94vw, 620px); width: 100%;
-      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1.1rem;
     }
     .step h1, .step .lead, .step .rule-text { text-wrap: balance; }
 
-    /* ── Sprachauswahl ── */
-    .lang-choice {
-      width: min(380px, 88vw); min-height: 72px;
-      font-size: 1.45rem; font-weight: 700;
-      border: none; border-radius: 16px; cursor: pointer;
-      background: var(--primary); color: #fff;
-      box-shadow: 0 4px 14px rgba(59,91,219,.3);
-    }
-    .lang-choice.secondary { background: #fff; color: var(--primary); box-shadow: 0 1px 6px rgba(0,0,0,.15); }
-
-    /* ── Texte ── */
-    .step h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
-    .step .lead { font-size: clamp(1rem, 2.8vw, 1.2rem); color: #555; }
-    .step .rule-text { font-size: clamp(1.05rem, 3vw, 1.45rem); font-weight: 500; }
-    .rule-num {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 2.1rem; height: 2.1rem; border-radius: 50%;
-      background: var(--primary); color: #fff;
-      font-weight: 700; font-size: 1rem;
-    }
+    /* ── Kicker (small label above content) ── */
     .step-label {
-      font-size: 0.8rem; letter-spacing: .08em; text-transform: uppercase;
-      color: #999; font-weight: 700;
+      font-size: 0.8rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--primary); font-weight: 800;
     }
 
-    /* ── Bilder (mobil-first) ── */
-    .step-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; width: 100%; }
+    /* ── Typography ── */
+    .step h1 {
+      font-size: clamp(1.55rem, 5vw, 2.1rem);
+      font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+    }
+    .step .lead { font-size: clamp(1rem, 2.9vw, 1.15rem); color: var(--muted); max-width: 34em; }
+    .step .rule-text {
+      font-size: clamp(1.1rem, 3.3vw, 1.35rem); font-weight: 500; line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* ── Hero (emoji in soft circle) ── */
+    .hero-emoji {
+      width: 96px; height: 96px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--primary-soft);
+      font-size: 3.4rem; line-height: 1;
+      box-shadow: inset 0 0 0 1px rgba(59, 91, 219, .12);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      box-shadow: 0 1px 3px rgba(20, 30, 60, .06);
+      width: 100%;
+      text-align: left;
+    }
+    .card-row { display: flex; align-items: flex-start; gap: 1rem; }
+
+    /* ── Language choice ── */
+    .lang-choice {
+      display: flex; align-items: center; gap: .9rem;
+      width: min(380px, 100%); min-height: 64px;
+      padding: 0 1.25rem;
+      font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em;
+      border-radius: 16px; cursor: pointer;
+      background: var(--primary); color: #fff;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 14px rgba(59, 91, 219, .28);
+    }
+    .lang-choice.secondary {
+      background: var(--card); color: var(--primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 4px rgba(20, 30, 60, .08);
+    }
+    .lang-code {
+      flex: none;
+      width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.9rem; font-weight: 800; letter-spacing: .02em;
+    }
+    .lang-choice .lang-code { background: rgba(255, 255, 255, .25); }
+    .lang-choice.secondary .lang-code { background: var(--primary-soft); color: var(--primary); }
+
+    /* ── Images (mobile first) ── */
+    .step-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; width: 100%; }
     .step-imgs figure { max-width: 340px; width: 100%; }
     .step-imgs img {
       width: 100%; height: auto; max-height: 42vh; object-fit: cover;
-      border-radius: 12px; border: 3px solid transparent; display: block;
+      border-radius: 14px; border: 3px solid transparent; display: block;
     }
     @media (min-width: 560px) {
       .step-imgs figure { width: 45%; min-width: 200px; max-width: 280px; }
@@ -127,68 +184,121 @@
     .step-imgs img.negative { border-color: var(--red); }
     .step-imgs img.positive { border-color: var(--green); }
     .step-imgs img.info { border-color: var(--blue); }
-    .step-imgs figcaption { font-size: .78rem; color: #666; margin-top: .3rem; }
+    .step-imgs figcaption { font-size: .82rem; color: var(--muted); margin-top: .4rem; font-weight: 500; }
     .img-placeholder {
-      border: 2px dashed #ccc; border-radius: 10px;
-      padding: 2rem 1rem; color: #999; font-size: .9rem;
+      border: 2px dashed #c9d3e0; border-radius: 12px;
+      padding: 2.2rem 1rem; color: var(--muted); font-size: .95rem; font-weight: 600;
+      background: #fff;
     }
 
-    /* ── Ablauf-Liste (about-Step) ── */
-    .flow-list { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 340px; }
+    /* ── Flow list (about step) ── */
+    .flow-list { display: flex; flex-direction: column; gap: .55rem; width: 100%; max-width: 380px; }
     .flow-item {
-      display: flex; align-items: center; gap: .75rem;
-      background: #fff; border-radius: 12px; padding: .8rem 1rem;
-      box-shadow: 0 1px 4px rgba(0,0,0,.07); font-weight: 600;
+      display: flex; align-items: center; gap: .85rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: .9rem 1.05rem;
+      box-shadow: 0 1px 3px rgba(20, 30, 60, .05);
+      font-weight: 700; font-size: 1.02rem; text-align: left;
     }
-    .flow-ico { font-size: 1.4rem; }
+    .flow-ico {
+      flex: none; width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--primary-soft); font-size: 1.3rem;
+    }
+    .flow-arrow {
+      color: #b8c2d8; font-size: 1rem; line-height: 1;
+      margin: -2px 0; user-select: none;
+    }
 
     /* ── Quiz ── */
-    .quiz-options { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 480px; }
+    .quiz-options { display: flex; flex-direction: column; gap: .7rem; width: 100%; max-width: 480px; }
     .quiz-option {
-      min-height: 52px; text-align: left; padding: .75rem 1rem;
-      border: 2px solid #ddd; border-radius: 12px; background: #fff;
-      cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; gap: .85rem;
+      min-height: 58px; text-align: left; padding: .7rem 1rem;
+      border: 2px solid var(--border); border-radius: 14px; background: var(--card);
+      cursor: pointer; font-size: 1rem; font-weight: 600;
     }
-    .quiz-option:hover { border-color: var(--primary); }
-    .quiz-option.selected { border-color: var(--primary); background: #edf2ff; }
-    .quiz-option.correct { border-color: var(--green); background: #ebfbee; }
-    .quiz-option.wrong { border-color: var(--red); background: #fff5f5; }
-    .quiz-feedback { font-weight: 700; font-size: 1.1rem; min-height: 1.4em; }
-    .quiz-feedback.ok { color: var(--green); }
-    .quiz-feedback.no { color: var(--red); }
+    .opt-badge {
+      flex: none; width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: .95rem; font-weight: 800;
+    }
+    .quiz-option:hover { border-color: #b9c6f5; }
+    .quiz-option.selected {
+      border-color: var(--primary); background: #eef2ff; box-shadow: 0 0 0 3px rgba(59, 91, 219, .12);
+    }
+    .quiz-option.selected .opt-badge { background: var(--primary); color: #fff; }
+    .quiz-option.correct {
+      border-color: var(--green); background: var(--green-soft);
+      box-shadow: 0 0 0 3px rgba(47, 158, 68, .15);
+    }
+    .quiz-option.correct .opt-badge { background: var(--green); color: #fff; }
+    .quiz-option.wrong { border-color: var(--red); background: var(--red-soft); }
+    .quiz-option.wrong .opt-badge { background: var(--red); color: #fff; }
+    .quiz-option:disabled { cursor: default; }
+    .quiz-hint { font-size: .9rem; color: var(--muted); font-weight: 500; }
+    .quiz-feedback {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .7rem 1.2rem; border-radius: 999px;
+      font-weight: 800; font-size: 1.05rem; min-height: 1.4em;
+    }
+    .quiz-feedback.ok { color: var(--green-dark); background: var(--green-soft); }
+    .quiz-feedback.no { color: var(--red-dark); background: var(--red-soft); }
 
-    /* ── Ergebnis ── */
-    .result-emoji { font-size: 3.2rem; }
+    /* ── Result ── */
     .whatsapp-btn {
-      display: inline-block; min-height: 56px; padding: .9rem 1.8rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+      width: min(380px, 100%); min-height: 60px; padding: .9rem 1.6rem;
       background: var(--whatsapp); color: #fff; text-decoration: none;
-      border-radius: 14px; font-weight: 700; font-size: 1.15rem;
-      box-shadow: 0 4px 14px rgba(37,211,102,.35);
+      border-radius: 16px; font-weight: 800; font-size: 1.12rem;
+      box-shadow: 0 5px 16px rgba(37, 211, 102, .35);
     }
-    .whatsapp-btn:hover { background: #1fb955; }
+    .whatsapp-btn:hover { background: #1eb955; }
+    .whatsapp-btn svg { flex: none; }
     .btn-plain {
-      min-height: 52px; padding: .7rem 1.3rem;
-      border: 2px solid #ccc; background: #fff; color: #333;
-      border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: min(380px, 100%); min-height: 54px; padding: .75rem 1.4rem;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 1.02rem;
     }
-    .btn-plain:hover { border-color: #999; }
+    .btn-plain:hover { border-color: #c9d3e0; background: #f8fafd; }
+    .btn-solid {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: min(380px, 100%); min-height: 56px; padding: .8rem 1.4rem;
+      border: none; background: var(--primary); color: #fff;
+      border-radius: 14px; font-weight: 800; cursor: pointer; font-size: 1.05rem;
+      box-shadow: 0 4px 12px rgba(59, 91, 219, .28);
+    }
+    .btn-solid:hover { background: var(--primary-dark); }
 
-    /* ── Bottom Nav ── */
+    /* ── Bottom nav ── */
     #nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       display: flex; gap: 12px;
       padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-      background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
-      box-shadow: 0 -1px 6px rgba(0,0,0,.08);
+      background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+      box-shadow: 0 -1px 6px rgba(0, 0, 0, .08);
     }
     #nav button {
-      flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 700;
-      border: none; border-radius: 12px; cursor: pointer;
+      min-height: 56px; font-size: 1.05rem; font-weight: 800;
+      border: none; border-radius: 14px; cursor: pointer;
     }
-    #nav .btn-back { flex: 0 0 auto; background: #e9ecef; color: #333; padding: 0 1.2rem; }
-    #nav .btn-next { background: var(--primary); color: #fff; }
-    #nav .btn-next:hover { background: #2f4ac0; }
-    #nav button:disabled { background: #d8dbe2; color: #999; cursor: default; }
+    #nav .btn-back {
+      flex: 0 0 auto; width: 56px; padding: 0;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--ink); box-shadow: 0 1px 3px rgba(20, 30, 60, .06);
+      font-size: 1.3rem; font-weight: 700;
+    }
+    #nav .btn-back:hover { background: #f2f5fa; }
+    #nav .btn-next { flex: 1; background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(59, 91, 219, .25); }
+    #nav .btn-next:hover { background: var(--primary-dark); }
+    #nav button:disabled { background: #e2e6ee; border-color: transparent; color: #9aa4b5; cursor: default; box-shadow: none; }
+    #nav .btn-back:disabled { background: #eef1f6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -202,7 +312,7 @@
   <main id="app"></main>
 
   <nav id="nav" class="hidden">
-    <button id="btn-back" class="btn-back">← Zurück</button>
+    <button id="btn-back" class="btn-back" aria-label="Zurück">←</button>
     <button id="btn-next" class="btn-next">Weiter →</button>
   </nav>
 
@@ -214,22 +324,25 @@
       rules: [
         {
           id: "rule-1",
+          icon: "🍽️",
           de: "Dreckiges Geschirr nach dem Essen direkt abspülen.",
           en: "Wash dirty dishes immediately after eating.",
           images: []
         },
         {
           id: "rule-2",
+          icon: "🧺",
           de: "Abgespültes Geschirr direkt trocknen und NICHT im Abtropfgitter stehen lassen.",
           en: "Dry dishes immediately after washing. Do NOT leave them in the drying rack.",
           images: [
-            { src: "images/abtrocknen-schlecht.jpg", alt: { de: "Negativbeispiel: Geschirr im Abtropfgitter", en: "Wrong: dishes left in drying rack" }, type: "negative" }
+            { src: "images/abtrocknen-schlecht.jpg", alt: { de: "Negativbeispiel: Geschirr im Abtropfgitter", en: "Wrong: dishes left in drying rack" }, type: "negative" },
+            { src: "images/abtrocknen-gut.jpg", alt: { de: "Positivbeispiel: Geschirr trocken eingestellt", en: "Good: dishes dried and put away" }, type: "positive" }
           ]
         },
         {
           id: "rule-3",
-          de: "Jeder nutzt sein eigenes Geschirrtuch und wäscht es nach eigenem Ermessen.",
-          en: "Everyone uses their own dish towel and washes it whenever they like.",
+          de: "Jede Person nutzt ihr eigenes Geschirrtuch und wäscht es nach eigenem Ermessen. Frische Tücher und der Wäschekorb für Dreckiges stehen in der großen Küche.",
+          en: "Everyone uses their own dish towel and washes it whenever they like. They and the laundry basket for dirty ones are in the big kitchen.",
           images: [
             { src: "images/geschirrtuer-ort.jpg", alt: { de: "Ort der Geschirrtücher", en: "Location of dish towels" }, type: "info" },
             { src: "images/geschirrtuer-waeschekorb.jpg", alt: { de: "Wäschekorb für dreckige Geschirrtücher", en: "Laundry basket for dirty dish towels" }, type: "info" }
@@ -237,14 +350,16 @@
         },
         {
           id: "rule-4",
-          de: "Oberflächen, Tisch, Herd und Ofen nach dem Nutzen sauber machen und von Fett befreien (auch Toaster, Kaffeemaschine etc.).",
-          en: "Clean surfaces, table, stove and oven after use. Remove grease (including toaster, coffee machine, etc.).",
+          icon: "🧽",
+          de: "Oberflächen, Tisch, Herd und Ofen nach dem Nutzen sauber machen und von Fett befreien (auch Toaster, Wasserkocher etc.).",
+          en: "Clean surfaces, table, stove and oven after use. Remove grease (including kettle, toaster, etc.).",
           images: []
         },
         {
           id: "rule-5",
-          de: "Müll trennen.",
-          en: "Sort your waste.",
+          icon: "♻️",
+          de: "Müll trennen. Gezeigt werden die Behälter der kleinen Küche – die große Küche hat andere.",
+          en: "Sort your waste. These are the bins of the small kitchen – the big kitchen has different ones.",
           images: [
             { src: "images/muell-bio.jpg", alt: { de: "Biomüll", en: "Organic waste" }, type: "info" },
             { src: "images/muell-plastik.jpg", alt: { de: "Plastikmüll", en: "Plastic waste" }, type: "info" },
@@ -253,23 +368,26 @@
         },
         {
           id: "rule-6",
-          de: "Yogurtbecher, Sahnebecher und ähnliche Behälter VOR dem Wegwerfen auswaschen und im Abtropfgitter zum Trocknen stellen. (Das ist das EINZIGE, was im Abtropfgitter stehen darf.)",
-          en: "Rinse out yogurt cups, sour cream containers and similar BEFORE throwing them away, and place them in the drying rack to dry. (This is the ONLY thing allowed in the drying rack.)",
+          icon: "🥛",
+          de: "Yogurtbecher, Sahnebecher und ähnliche Behälter VOR dem Wegwerfen auswaschen und im Abtropfgitter zum Trocknen stellen. Dort dürfen nur Behälter und Holzbretter stehen – kein Geschirr.",
+          en: "Rinse out yogurt cups, sour cream containers and similar BEFORE throwing them away, and place them in the drying rack to dry. Only containers and wooden boards may go there – no dishes.",
           images: [
-            { src: "images/behaelter-abtropfgitter.jpg", alt: { de: "Ausgewaschene Behälter im Abtropfgitter", en: "Rinsed containers in the drying rack" }, type: "positive" }
+            { src: "images/behaelter-abtropfgitter.jpg", alt: { de: "Ausgewaschene Behälter (und ggf. Holzbretter) im Abtropfgitter", en: "Rinsed containers (and wooden boards if needed) in the drying rack" }, type: "positive" }
           ]
         }
       ],
 
       additionalInfo: [
         {
-          de: "Es gibt einen Küchendienst, der 2 Wochen lang ist und immer durchrotiert unter den Bewohnern der jeweiligen Küche. Die aktuelle Dienstplanung findest du auf dem Aushang in der Küche.",
-          en: "There is a kitchen duty that lasts 2 weeks and rotates among the residents of the respective kitchen. Find the current schedule on the notice board in the kitchen.",
+          icon: "📅",
+          de: "Küchendienst: 2 Wochen, rotiert unter den Bewohnenden. Große Küche: Dienstplan am Aushang. Kleine Küche: digital in der WhatsApp-Gruppenbeschreibung.",
+          en: "Kitchen duty: 2 weeks, rotates among residents. Big kitchen: schedule on the notice board. Small kitchen: in the WhatsApp group description.",
           images: [
             { src: "images/aushang-kueche.jpg", alt: { de: "Aushang / Dienstplan in der Küche", en: "Notice board / duty schedule in the kitchen" }, type: "info" }
           ]
         },
         {
+          icon: "🧹",
           de: "Einmal im Semester findet ein gemeinsamer großer Stockwerksputz statt, bei dem unter anderem die Küche gemeinsam geputzt wird.",
           en: "Once per semester there is a big floor cleaning where everyone cleans the kitchen together.",
           images: []
@@ -284,15 +402,16 @@
         //   de: "Was darf im Abtropfgitter stehen?",
         //   en: "What is allowed in the drying rack?",
         //   options: {
-        //     de: ["Abgespültes Geschirr", "Nur ausgewaschene Behälter", "Alles", "Geschirrtücher"],
-        //     en: ["Washed dishes", "Only rinsed-out containers", "Everything", "Dish towels"]
+        //     de: ["Abgespültes Geschirr", "Ausgewaschene Behälter und Holzbretter", "Alles", "Geschirrtücher"],
+        //     en: ["Washed dishes", "Rinsed containers and wooden boards", "Everything", "Dish towels"]
         //   },
         //   correct: 1
         // }
       }
     };
+    const WHATSAPP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>';
 
-    // ── Steps (flache Liste, Index = currentStep) ──
+    // ── Steps (flat list, index = currentStep) ──
     function buildSteps() {
       const s = [];
       s.push({ type: "lang" });
@@ -306,13 +425,13 @@
       return s;
     }
     const STEPS = buildSteps();
-    const FIRST_RULE_STEP = 2 + CONFIG.rules.length; // nach lang+welcome+about
-    const FIRST_QUIZ_Q_STEP = 3 + CONFIG.rules.length + CONFIG.additionalInfo.length; // nach quizIntro
+    const FIRST_RULE_STEP = 2 + CONFIG.rules.length; // after lang+welcome+about
+    const FIRST_QUIZ_Q_STEP = 3 + CONFIG.rules.length + CONFIG.additionalInfo.length; // after quizIntro
 
     // ── State ──
-    let lang = null;      // "de" | "en" – null = Sprachauswahl
+    let lang = null;      // "de" | "en" – null = language selection
     let currentStep = 0;
-    const quiz = { sel: {}, shown: {} }; // pro Fragen-Index
+    const quiz = { sel: {}, shown: {} }; // per question index
 
     // ── Helpers ──
     function t(obj) {
@@ -327,21 +446,26 @@
       return d.innerHTML;
     }
     function resetQuiz() { quiz.sel = {}; quiz.shown = {}; }
+    const OPT_LETTERS = ["A", "B", "C", "D", "E", "F"];
 
-    // ── Step-Renderer ──
+    // ── Step renderers ──
     function stepHtml(step) {
       switch (step.type) {
 
         case "lang":
           return `<div class="step-content">
-            <p class="step-label">Sprache wählen · Choose language</p>
-            <button class="lang-choice" data-lang="de">Deutsch</button>
-            <button class="lang-choice secondary" data-lang="en">English</button>
+            <div class="hero-emoji">🍳</div>
+            <h1>Küchenregeln</h1>
+            <p class="lead">${isDe() ? "Bitte wähle deine Sprache." : "Please choose your language."}</p>
+            <div style="width:100%; display:flex; flex-direction:column; gap:.7rem; align-items:center;">
+              <button class="lang-choice" data-lang="de"><span class="lang-code">DE</span>Deutsch</button>
+              <button class="lang-choice secondary" data-lang="en"><span class="lang-code">EN</span>English</button>
+            </div>
           </div>`;
 
         case "welcome":
           return `<div class="step-content">
-            <div class="result-emoji">👋</div>
+            <div class="hero-emoji">👋</div>
             <h1>${isDe() ? "Willkommen im EG!" : "Welcome to the floor!"}</h1>
             <p class="lead">${isDe()
               ? "Bevor du in unsere WhatsApp-Gruppe kommst, lies bitte unsere Küchenregeln."
@@ -357,8 +481,10 @@
             </figure>`).join("");
           return `<div class="step-content">
             <p class="step-label">${isDe() ? "Regel" : "Rule"} ${step.idx + 1} von ${CONFIG.rules.length}</p>
-            <div class="rule-num">${step.idx + 1}</div>
-            <p class="rule-text">${escapeHtml(t(r))}</p>
+            <div class="card${r.icon ? " card-row" : ""}">
+              ${r.icon ? `<div class="flow-ico" aria-hidden="true">${r.icon}</div>` : ""}
+              <p class="rule-text">${escapeHtml(t(r))}</p>
+            </div>
             ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
           </div>`;
         }
@@ -372,14 +498,17 @@
             </figure>`).join("");
           return `<div class="step-content">
             <p class="step-label">${isDe() ? "Zusätzliches" : "Additional info"}</p>
-            <p class="rule-text">${escapeHtml(t(it))}</p>
+            <div class="card${it.icon ? " card-row" : ""}">
+              ${it.icon ? `<div class="flow-ico" aria-hidden="true">${it.icon}</div>` : ""}
+              <p class="rule-text">${escapeHtml(t(it))}</p>
+            </div>
             ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
           </div>`;
         }
 
         case "about":
           return `<div class="step-content">
-            <div class="result-emoji">📋</div>
+            <div class="hero-emoji">📋</div>
             <h1>${isDe() ? "Was ist das hier?" : "What is this?"}</h1>
             <p class="lead">
               ${isDe()
@@ -388,14 +517,16 @@
             </p>
             <div class="flow-list">
               <div class="flow-item"><span class="flow-ico">📖</span><span>${isDe() ? "Regeln lesen" : "Read the rules"}</span></div>
+              <div class="flow-arrow" aria-hidden="true">↓</div>
               <div class="flow-item"><span class="flow-ico">📝</span><span>${isDe() ? "Kleines Quiz" : "Quick quiz"}</span></div>
+              <div class="flow-arrow" aria-hidden="true">↓</div>
               <div class="flow-item"><span class="flow-ico">💬</span><span>${isDe() ? "WhatsApp-Gruppe" : "WhatsApp group"}</span></div>
             </div>
           </div>`;
 
         case "quizIntro":
           return `<div class="step-content">
-            <div class="result-emoji">📝</div>
+            <div class="hero-emoji">📝</div>
             <h1>${isDe() ? "Kurz-Test" : "Quick Quiz"}</h1>
             <p class="lead">${isDe()
               ? "Beweis, dass du die Regeln gelesen hast."
@@ -414,7 +545,10 @@
             } else if (idx === selected) {
               cls += " selected";
             }
-            return `<button class="${cls}" data-quiz-opt="${idx}" ${shown ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+            return `<button class="${cls}" data-quiz-opt="${idx}" ${shown ? "disabled" : ""}>
+              <span class="opt-badge" aria-hidden="true">${OPT_LETTERS[idx] || (idx + 1)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`;
           }).join("");
           let feedback = "";
           if (shown) {
@@ -423,10 +557,12 @@
               ok ? (isDe() ? "✓ Richtig!" : "✓ Correct!")
                  : (isDe() ? "✗ Leider falsch." : "✗ Not quite.")
             }</p>`;
+          } else {
+            feedback = `<p class="quiz-hint">${isDe() ? "Wähle eine Antwort." : "Choose an answer."}</p>`;
           }
           return `<div class="step-content">
             <p class="step-label">${isDe() ? "Frage" : "Question"} ${qi + 1} von ${(CONFIG.quiz.questions || []).length}</p>
-            <p class="rule-text">${escapeHtml(t(q))}</p>
+            <p class="rule-text" style="text-align:center;">${escapeHtml(t(q))}</p>
             <div class="quiz-options">${options}</div>
             ${feedback}
           </div>`;
@@ -437,21 +573,27 @@
           const score = qs.filter((q, i) => quiz.sel[i] === q.correct).length;
           const passed = qs.length === 0 || score >= CONFIG.quiz.passThreshold;
           if (passed) {
+            const scoreLine = qs.length === 0
+              ? (isDe() ? "Alles klar – willkommen in der Gruppe!" : "All good – welcome to the group!")
+              : (isDe() ? `${score}/${qs.length} richtig – willkommen in der Gruppe!` : `${score}/${qs.length} correct – welcome to the group!`);
             return `<div class="step-content">
-              <div class="result-emoji">🎉</div>
+              <div class="hero-emoji">🎉</div>
               <h1>${isDe() ? "Bestanden!" : "Passed!"}</h1>
-              <p class="lead">${isDe() ? `${score}/${qs.length} richtig – willkommen in der Gruppe!` : `${score}/${qs.length} correct – welcome to the group!`}</p>
+              <p class="lead">${scoreLine}</p>
               <a class="whatsapp-btn" href="${CONFIG.whatsappLink}" target="_blank" rel="noopener noreferrer">
-                ${isDe() ? "Nach WhatsApp" : "Go to WhatsApp"}
+                ${WHATSAPP_SVG}
+                <span>${isDe() ? "Nach WhatsApp" : "Go to WhatsApp"}</span>
               </a>
             </div>`;
           }
           return `<div class="step-content">
-            <div class="result-emoji">😕</div>
+            <div class="hero-emoji">😕</div>
             <h1>${isDe() ? "Leider nicht." : "Not quite."}</h1>
             <p class="lead">${isDe() ? `${score}/${qs.length} richtig (benötigt: ${CONFIG.quiz.passThreshold}).` : `${score}/${qs.length} correct (needed: ${CONFIG.quiz.passThreshold}).`}</p>
-            <button class="btn-plain" data-act="retry-quiz">${isDe() ? "Nochmal versuchen" : "Try again"}</button>
-            <button class="btn-plain" data-act="re-read">${isDe() ? "Regeln erneut lesen" : "Re-read the rules"}</button>
+            <div style="width:100%; display:flex; flex-direction:column; gap:.7rem; align-items:center;">
+              <button class="btn-solid" data-act="retry-quiz">${isDe() ? "Nochmal versuchen" : "Try again"}</button>
+              <button class="btn-plain" data-act="re-read">${isDe() ? "Regeln erneut lesen" : "Re-read the rules"}</button>
+            </div>
           </div>`;
         }
 
@@ -460,28 +602,37 @@
       }
     }
 
-    // ── Navigation-Logik ──
+    // ── Navigation logic ──
     function getNav(step) {
+      const nextStep = STEPS[currentStep + 1];
       switch (step.type) {
         case "lang":
           return { back: false, next: false };
         case "welcome":
           return { back: false, next: { label: isDe() ? "Los geht's" : "Let's go" } };
+        case "about":
+          return { back: true, next: { label: isDe() ? "Regeln lesen" : "Read the rules" } };
         case "quizIntro":
-          return { back: true, next: { label: isDe() ? "Start" : "Start" } };
+          return { back: true, next: { label: isDe() ? "Quiz starten" : "Start quiz" } };
         case "quizQ": {
           const selected = quiz.sel[step.idx] !== undefined;
           const shown = !!quiz.shown[step.idx];
           const isLastQ = step.idx === (CONFIG.quiz.questions || []).length - 1;
           const nextLabel = shown
-            ? (isDe() ? "Weiter" : "Next")
+            ? (isLastQ ? (isDe() ? "Zur Auswertung" : "See result")
+                       : (isDe() ? "Nächste Frage" : "Next question"))
             : (isDe() ? "Weiter" : "Next");
           return { back: true, next: { label: nextLabel, disabled: !selected && !shown } };
         }
         case "result":
           return { back: true, next: false };
-        default:
-          return { back: (currentStep > 1), next: { label: isDe() ? "Weiter" : "Next" } };
+        default: {
+          let label = isDe() ? "Weiter" : "Next";
+          if (step.type === "info" && nextStep && nextStep.type === "quizIntro") {
+            label = isDe() ? "Zum Quiz" : "To the quiz";
+          }
+          return { back: (currentStep > 1), next: { label: label } };
+        }
       }
     }
 
@@ -494,7 +645,7 @@
       const step = STEPS[currentStep];
       app.innerHTML = `<section class="step active">${stepHtml(step)}</section>`;
 
-      // Sprache-Umschalter oben rechts (nicht auf Sprachauswahl)
+      // Language toggle top right (not on the language-selection step)
       const toggle = document.getElementById("lang-toggle");
       toggle.classList.toggle("hidden", step.type === "lang" || !lang);
       toggle.querySelectorAll("[data-lang]").forEach(b =>
@@ -511,7 +662,7 @@
         label.textContent = (lang === "de" ? "Schritt" : "Step") + " " + currentStep + " / " + (STEPS.length - 1);
       }
 
-      // Bottom Nav
+      // Bottom nav
       const nav = document.getElementById("nav");
       const bBack = document.getElementById("btn-back");
       const bNext = document.getElementById("btn-next");
@@ -520,7 +671,8 @@
       if (navCfg.back) {
         nav.classList.remove("hidden");
         bBack.classList.remove("hidden");
-        bBack.textContent = "← " + (lang === "en" ? "Back" : "Zurück");
+        bBack.textContent = "←";
+        bBack.setAttribute("aria-label", isDe() ? "Zurück" : "Back");
       } else {
         bBack.classList.add("hidden");
       }
@@ -539,7 +691,7 @@
     function goNext() {
       const step = STEPS[currentStep];
       if (step.type === "quizQ" && quiz.sel[step.idx] !== undefined && !quiz.shown[step.idx]) {
-        quiz.shown[step.idx] = true; // Feedback anzeigen, bleibt auf demselben Step
+        quiz.shown[step.idx] = true; // show feedback, stay on the same step
         render();
         return;
       }
@@ -554,7 +706,7 @@
 
     // ── Events ──
     function bindEvents() {
-      // Sprachauswahl
+      // Language selection
       document.querySelectorAll(".lang-choice[data-lang]").forEach(b =>
         b.addEventListener("click", () => {
           lang = b.dataset.lang;
@@ -563,7 +715,7 @@
           render();
         }));
 
-      // kleines Umschalten oben rechts
+      // Small toggle top right
       document.querySelectorAll("#lang-toggle [data-lang]").forEach(b =>
         b.addEventListener("click", () => {
           if (b.dataset.lang === lang) return;
@@ -571,7 +723,7 @@
           render();
         }));
 
-      // Quiz-Antworten
+      // Quiz answers
       document.querySelectorAll("[data-quiz-opt]").forEach(b =>
         b.addEventListener("click", () => {
           const step = STEPS[currentStep];
@@ -580,7 +732,7 @@
           render();
         }));
 
-      // Ergebnis-Buttons
+      // Result buttons
       const retry = document.querySelector('[data-act="retry-quiz"]');
       if (retry) retry.addEventListener("click", () => {
         resetQuiz();
@@ -598,7 +750,7 @@
     document.getElementById("btn-next").addEventListener("click", goNext);
     document.getElementById("btn-back").addEventListener("click", goBack);
 
-    // ── Swipe (links = weiter, rechts = zurück) ──
+    // ── Swipe (left = next, right = back) ──
     let touchX = null, touchY = null;
     document.getElementById("app").addEventListener("touchstart", e => {
       if (e.touches.length !== 1) return;
@@ -610,12 +762,12 @@
       const dx = e.changedTouches[0].clientX - touchX;
       const dy = e.changedTouches[0].clientY - touchY;
       touchX = touchY = null;
-      if (Math.abs(dx) < 70 || Math.abs(dy) > 80) return;
+      if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       if (dx < 0) goNext();
       else goBack();
     }, { passive: true });
 
-    // Bild-Platzhalter, falls Datei fehlt
+    // Image placeholders, if a file is missing
     document.getElementById("app").addEventListener("error", e => {
       if (e.target.tagName !== "IMG") return;
       const div = document.createElement("div");
