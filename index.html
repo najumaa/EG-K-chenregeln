@@ -404,10 +404,10 @@
   <script>
     const CONFIG = {
       whatsappLinks: {
-        total: "https://chat.whatsapp.com/DEINE-GESAMT-GRUPPE",
-        small: "https://chat.whatsapp.com/DEINE-KLEINE-KUECHE-GRUPPE",
+        total: "https://chat.whatsapp.com/FG7keAo2K9M5RNFWP4bm0l?s=cl&p=i&iam=2",
+        small: "https://chat.whatsapp.com/Cn4FbJ06JAC0OyiBEiHohc?s=cl&p=i&iam=2",
       },
-      splitwiseLink: "https://www.splitwise.com/group/DEINE-GROUP-ID", // TODO
+      splitwiseLink: "https://www.splitwise.com/join/DKZsyoottxs+1le42w?v=s",
       siteTitle: { de: "Küchenregeln – Wohnheim", en: "Kitchen Rules – Dorm" },
 
       rules: [
@@ -430,7 +430,7 @@
         },
         {
           id: "rule-3",
-          de: "Jede Person nutzt ihr eigenes Geschirrtuch und wäscht es nach eigenem Ermessen. Frische Tücher und der Wäschekorb für Dreckiges stehen in der großen Küche.",
+          de: "Jede Person nutzt ihr eigenes Geschirrtuch und wechselt es nach eigenem Ermessen. Frische Tücher und der Wäschekorb für Dreckiges stehen in der großen Küche. Die Geschirrtücher werden gesammelt und vom Küchendienst gewaschen.",
           en: "Everyone uses their own dish towel and washes it whenever they like. They and the laundry basket for dirty ones are in the big kitchen.",
           images: [
             { src: "images/geschirrtuer-ort.jpg", alt: { de: "Ort der Geschirrtücher", en: "Location of dish towels" }, type: "info" },
@@ -633,7 +633,7 @@
       { ico: "🫒", de: "Öl", en: "Oil" },
       { ico: "🧂", de: "Salz", en: "Salt" },
       { ico: "", de: "Pfeffer", en: "Pepper" },
-      { ico: "🧽", de: "Putzumtensilien", en: "Cleaning supplies" }
+      { ico: "🧽", de: "Putzutensilien", en: "Cleaning supplies" }
     ];
 
     function secClass(step) {
@@ -855,6 +855,9 @@
                 </a>${waLinks.length > 1 ? `<a class="whatsapp-btn" href="${waLinks[1].href}" target="_blank" rel="noopener noreferrer">
                   ${WHATSAPP_SVG}
                   <span>${escapeHtml(t(waLinks[1].label))}</span>
+                </a>` : ""}${CONFIG.splitwiseLink && !CONFIG.splitwiseLink.includes("DEINE-GROUP-ID") ? `<a class="splitwise-btn" href="${CONFIG.splitwiseLink}" target="_blank" rel="noopener noreferrer">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 13.5c2.5 0 4.5-2 4.5-4.5S11 4.5 8.5 4.5 4 6.5 4 9s2 4.5 4.5 4.5zM8.5 15C5.46 15 3 17.46 3 20.5V21h11v-.5c0-3.04-2.46-5.5-5.5-5.5z"/></svg>
+                  <span>${isDe() ? "Zur Splitwise-Gruppe" : "Open the Splitwise group"}</span>
                 </a>` : ""}`}
               </div>
             </div>`;
