@@ -91,7 +91,16 @@
       text-align: center;
       padding: calc(72px + env(safe-area-inset-top, 0px)) 20px calc(116px + env(safe-area-inset-bottom, 0px));
       gap: 1.1rem;
+      --sec-bg: var(--bg);
+      --sec-soft: var(--primary-soft);
+      background: var(--sec-bg);
     }
+    .step.is-onboarding  { --sec-bg: #eaeef9; --sec-soft: #dbe4fb; }
+    .step.is-rules       { --sec-bg: #f8f4ea; --sec-soft: #f0e6d0; }
+    .step.is-info        { --sec-bg: #eaf2ee; --sec-soft: #d8ebe1; }
+    .step.is-quiz        { --sec-bg: #efeaf8; --sec-soft: #e3daf3; }
+    .step.is-result-ok   { --sec-bg: #e9f6ee; --sec-soft: #d2eedd; }
+    .step.is-result-fail { --sec-bg: #fbeeef; --sec-soft: #f5d8dc; }
     .step.active { display: flex; animation: fadein .22s ease both; }
     @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (max-height: 620px) {
@@ -128,9 +137,8 @@
     .hero-emoji {
       width: 96px; height: 96px; border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--primary-soft);
+      background: var(--sec-soft);
       font-size: 3.4rem; line-height: 1;
-      box-shadow: inset 0 0 0 1px rgba(59, 91, 219, .12);
     }
 
     /* ── Card ── */
@@ -174,12 +182,14 @@
     .step-imgs { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; width: 100%; }
     .step-imgs figure { max-width: 340px; width: 100%; }
     .step-imgs img {
-      width: 100%; height: auto; max-height: 42vh; object-fit: cover;
-      border-radius: 14px; border: 3px solid transparent; display: block;
+      display: block; margin: 0 auto;
+      width: auto; height: auto;
+      max-width: 100%; max-height: 65vh;
+      border-radius: 14px; border: 3px solid transparent;
     }
     @media (min-width: 560px) {
       .step-imgs figure { width: 45%; min-width: 200px; max-width: 280px; }
-      .step-imgs img { max-height: 34vh; }
+      .step-imgs img { max-height: 55vh; }
     }
     .step-imgs img.negative { border-color: var(--red); }
     .step-imgs img.positive { border-color: var(--green); }
@@ -190,6 +200,61 @@
       padding: 2.2rem 1rem; color: var(--muted); font-size: .95rem; font-weight: 600;
       background: #fff;
     }
+
+    /* ── Contribution amount ── */
+    .amount-block { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+    .amount {
+      font-size: clamp(2.8rem, 10vw, 3.6rem); font-weight: 900;
+      letter-spacing: -0.02em; line-height: 1; color: var(--ink);
+    }
+    .amount-sub { font-size: 1rem; color: var(--muted); font-weight: 700; }
+
+    /* ── Chips ── */
+    .chip-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; width: 100%; }
+    .chip {
+      display: inline-flex; align-items: center; gap: .45rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+      padding: .55rem 1rem; font-weight: 700; font-size: .98rem;
+      box-shadow: 0 1px 2px rgba(20, 30, 60, .05);
+    }
+    .chip .ico { font-size: 1.2rem; line-height: 1; }
+
+    /* ── Action steps ── */
+    .action-list { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 460px; }
+    .action-step {
+      display: flex; align-items: flex-start; gap: .85rem; text-align: left;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: .85rem 1rem; font-weight: 600; font-size: 1rem;
+      box-shadow: 0 1px 3px rgba(20, 30, 60, .05);
+    }
+    .action-num {
+      flex: none; width: 30px; height: 30px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--sec-soft);
+      font-weight: 800; font-size: .95rem;
+    }
+
+    /* ── Important rule ── */
+    .card.important {
+      background: #fff8e6; border: 2px solid #eac886;
+      display: flex; flex-direction: column; align-items: flex-start; gap: .65rem;
+    }
+    .imp-badge {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-size: .85rem; font-weight: 800; color: #7a4f01;
+      background: #fbeccb; border: 1px solid #eacda0;
+      border-radius: 999px; padding: .22rem .75rem;
+    }
+    .card-body { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+
+    /* ── Splitwise button ── */
+    .splitwise-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+      width: min(380px, 100%); min-height: 56px; padding: .8rem 1.4rem;
+      background: #12aa8d; color: #fff; text-decoration: none;
+      border-radius: 14px; font-weight: 800; font-size: 1.05rem;
+      box-shadow: 0 4px 12px rgba(18, 170, 141, .3);
+    }
+    .splitwise-btn:hover { background: #0e8f77; }
 
     /* ── Flow list (about step) ── */
     .flow-list { display: flex; flex-direction: column; gap: .55rem; width: 100%; max-width: 380px; }
@@ -203,7 +268,7 @@
     .flow-ico {
       flex: none; width: 42px; height: 42px; border-radius: 12px;
       display: grid; place-items: center;
-      background: var(--primary-soft); font-size: 1.3rem;
+      background: var(--sec-soft); font-size: 1.3rem;
     }
     .flow-arrow {
       color: #b8c2d8; font-size: 1rem; line-height: 1;
@@ -319,6 +384,7 @@
   <script>
     const CONFIG = {
       whatsappLink: "https://chat.whatsapp.com/DEIN-LINK-HIER",
+      splitwiseLink: "https://www.splitwise.com/group/DEINE-GROUP-ID", // TODO
       siteTitle: { de: "Küchenregeln – Wohnheim", en: "Kitchen Rules – Dorm" },
 
       rules: [
@@ -332,8 +398,8 @@
         {
           id: "rule-2",
           icon: "🧺",
-          de: "Abgespültes Geschirr direkt trocknen und NICHT im Abtropfgitter stehen lassen.",
-          en: "Dry dishes immediately after washing. Do NOT leave them in the drying rack.",
+          de: "Abgespültes Geschirr direkt trocknen und NICHT im Abtropfgitter stehen lassen. Dort dürfen nur Holzbretter stehen.",
+          en: "Dry dishes immediately after washing. Do NOT leave them in the drying rack. Only wooden boards are allowed in there.",
           images: [
             { src: "images/abtrocknen-schlecht.jpg", alt: { de: "Negativbeispiel: Geschirr im Abtropfgitter", en: "Wrong: dishes left in drying rack" }, type: "negative" },
             { src: "images/abtrocknen-gut.jpg", alt: { de: "Positivbeispiel: Geschirr trocken eingestellt", en: "Good: dishes dried and put away" }, type: "positive" }
@@ -355,26 +421,26 @@
           en: "Clean surfaces, table, stove and oven after use. Remove grease (including kettle, toaster, etc.).",
           images: []
         },
-        {
-          id: "rule-5",
-          icon: "♻️",
-          de: "Müll trennen. Gezeigt werden die Behälter der kleinen Küche – die große Küche hat andere.",
-          en: "Sort your waste. These are the bins of the small kitchen – the big kitchen has different ones.",
-          images: [
-            { src: "images/muell-bio.jpg", alt: { de: "Biomüll", en: "Organic waste" }, type: "info" },
-            { src: "images/muell-plastik.jpg", alt: { de: "Plastikmüll", en: "Plastic waste" }, type: "info" },
-            { src: "images/muell-papier.jpg", alt: { de: "Papiermüll", en: "Paper waste" }, type: "info" }
-          ]
-        },
-        {
-          id: "rule-6",
-          icon: "🥛",
-          de: "Yogurtbecher, Sahnebecher und ähnliche Behälter VOR dem Wegwerfen auswaschen und im Abtropfgitter zum Trocknen stellen. Dort dürfen nur Behälter und Holzbretter stehen – kein Geschirr.",
-          en: "Rinse out yogurt cups, sour cream containers and similar BEFORE throwing them away, and place them in the drying rack to dry. Only containers and wooden boards may go there – no dishes.",
-          images: [
-            { src: "images/behaelter-abtropfgitter.jpg", alt: { de: "Ausgewaschene Behälter (und ggf. Holzbretter) im Abtropfgitter", en: "Rinsed containers (and wooden boards if needed) in the drying rack" }, type: "positive" }
-          ]
-        }
+         {
+           id: "rule-5",
+           icon: "♻️",
+           de: "Müll trennen. Gezeigt werden die Behälter der kleinen Küche – die große Küche hat andere.",
+           en: "Sort your waste. These are the bins of the small kitchen – the big kitchen has different ones.",
+           images: [
+             { src: "images/muell-bio.jpg", alt: { de: "Biomüll", en: "Organic waste" }, type: "info" },
+             { src: "images/muell-plastik.jpg", alt: { de: "Plastikmüll", en: "Plastic waste" }, type: "info" },
+             { src: "images/muell-papier.jpg", alt: { de: "Papiermüll", en: "Paper waste" }, type: "info" }
+           ]
+         },
+         {
+           id: "rule-6",
+           important: true,
+           de: "Keine offenen Lebensmittel im Küchenfach lagern (verhindern Lebensmittelmotten!). Nudeln, Reis, Mehl & Co. immer luftdicht in einem Glas- oder Plastikbehälter verschließen.",
+           en: "Never store open food in the kitchen cabinet (prevents pantry moths!). Keep pasta, rice, flour, etc. always sealed in an airtight glass or plastic container.",
+           images: [
+             { src: "images/lebensmittel-behaelter.jpg", alt: { de: "Beispiel einer geeigneten luftdichten Verpackung", en: "Example of a suitable airtight container" }, type: "positive" }
+           ]
+         }
       ],
 
       additionalInfo: [
@@ -391,6 +457,12 @@
           de: "Einmal im Semester findet ein gemeinsamer großer Stockwerksputz statt, bei dem unter anderem die Küche gemeinsam geputzt wird.",
           en: "Once per semester there is a big floor cleaning where everyone cleans the kitchen together.",
           images: []
+        },
+        {
+          type: "contributionAmount",
+        },
+        {
+          type: "contributionUsage",
         }
       ],
 
@@ -401,8 +473,8 @@
             de: "Was darf im Abtropfgitter stehen?",
             en: "What is allowed in the drying rack?",
             options: {
-              de: ["Abgespültes Geschirr", "Geschirrtücher", "Ausgewaschene Behälter und Holzbretter", "Alles"],
-              en: ["Washed dishes", "Dish towels", "Rinsed containers and wooden boards", "Everything"]
+              de: ["Abgespültes Geschirr", "Geschirrtücher", "Holzbretter", "Alles"],
+              en: ["Washed dishes", "Dish towels", "Wooden boards", "Everything"]
             },
             correct: 2
           },
@@ -416,13 +488,13 @@
             correct: 0
           },
           {
-            de: "Vor dem Wegwerfen eines leeren Joghurt- oder Sahnebechers…?",
-            en: "Before throwing away an empty yogurt or sour-cream cup…?",
+            de: "Wie ist es mit den Geschirrtüchern?",
+            en: "How do dish towels work here?",
             options: {
-              de: ["einfach wegwerfen", "nur die Folie abziehen", "im Gefrierschrank lagern", "vorher auswaschen"],
-              en: ["just throw it away", "only remove the lid", "store it in the freezer", "wash it out first"]
+              de: ["Alle teilen sich ein Tuch", "Jede Person nutzt ihr eigenes Tuch", "Tücher sind verboten", "Nur am Küchendiensttag Tücher"],
+              en: ["Everyone shares one towel", "Each person uses their own towel", "Towels are not allowed", "Towels only on duty days"]
             },
-            correct: 3
+            correct: 1
           },
           {
             de: "Welche Geräte gehören mit in die Reinigung vom Fett?",
@@ -492,6 +564,34 @@
     }
     function resetQuiz() { quiz.sel = {}; quiz.shown = {}; }
     const OPT_LETTERS = ["A", "B", "C", "D", "E", "F"];
+    // Shared items covered by the floor contribution
+    const CONTRIBUTION_CHIPS = [
+      { ico: "🧅", de: "Zwiebeln", en: "Onions" },
+      { ico: "🥔", de: "Kartoffeln", en: "Potatoes" },
+      { ico: "🧄", de: "Knoblauch", en: "Garlic" },
+      { ico: "🫒", de: "Öl", en: "Oil" },
+      { ico: "🧂", de: "Salz", en: "Salt" },
+      { ico: "", de: "Pfeffer", en: "Pepper" },
+      { ico: "🧽", de: "Putzumtensilien", en: "Cleaning supplies" }
+    ];
+
+    function secClass(step) {
+      switch (step.type) {
+        case "lang": case "welcome": case "about":
+          return "is-onboarding";
+        case "rule":  return "is-rules";
+        case "info":  return "is-info";
+        case "quizIntro": case "quizQ":
+          return "is-quiz";
+        case "result": {
+          const qs = CONFIG.quiz.questions || [];
+          const score = qs.filter((q, i) => quiz.sel[i] === q.correct).length;
+          const passed = qs.length === 0 || score >= CONFIG.quiz.passThreshold;
+          return passed ? "is-result-ok" : "is-result-fail";
+        }
+        default: return "";
+      }
+    }
 
     // ── Step renderers ──
     function stepHtml(step) {
@@ -524,25 +624,79 @@
               <img src="${escapeHtml(img.src)}" alt="${escapeHtml(t(img.alt))}" class="${img.type}" loading="lazy">
               <figcaption>${escapeHtml(t(img.alt))}</figcaption>
             </figure>`).join("");
+          const badge = r.important
+            ? `<span class="imp-badge">⚠️ ${isDe() ? "Sehr wichtig" : "Very important"}</span>` : "";
+          const inner = r.icon
+            ? `<div class="card-row">${`<div class="flow-ico" aria-hidden="true">${r.icon}</div>`}<p class="rule-text">${escapeHtml(t(r))}</p></div>`
+            : `<p class="rule-text">${escapeHtml(t(r))}</p>`;
+          const cls = ["card"];
+          if (r.icon) cls.push("card-row");
+          if (r.important) cls.push("important");
           return `<div class="step-content">
             <p class="step-label">${isDe() ? "Regel" : "Rule"} ${step.idx + 1} von ${CONFIG.rules.length}</p>
-            <div class="card${r.icon ? " card-row" : ""}">
-              ${r.icon ? `<div class="flow-ico" aria-hidden="true">${r.icon}</div>` : ""}
-              <p class="rule-text">${escapeHtml(t(r))}</p>
-            </div>
+            ${r.important ? `<div class="card important">${badge}<div class="card-row">${r.icon ? `<div class="flow-ico" aria-hidden="true">${r.icon}</div>` : ""}<p class="rule-text">${escapeHtml(t(r))}</p></div></div>`
+                          : `<div class="${cls.join(" ")}">${inner}</div>`}
             ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
           </div>`;
         }
 
         case "info": {
           const it = step.item;
+
+          // — Contribution amount page (20 €) —
+          if (it.type === "contributionAmount") {
+            return `<div class="step-content">
+              <p class="step-label">${isDe() ? "Sonstiges" : "Miscellaneous"}</p>
+              <h1>${isDe() ? "Stockwerksbeitrag" : "Floor contribution"}</h1>
+              <div class="amount-block">
+                <span class="amount">20&nbsp;€</span>
+                <span class="amount-sub">${isDe() ? "pro Semester" : "per semester"}</span>
+              </div>
+              <div class="card">
+                <p class="rule-text" style="text-align:center;">${isDe()
+                  ? "Davon werden gemeinschaftlich die unten stehenden Lebensmittel und Utensilien bezahlt."
+                  : "This covers the shared food items and supplies listed below."}</p>
+              </div>
+              <p class="step-label" style="margin-top:.3rem;">${isDe() ? "Dafür gibt es" : "What it covers"}</p>
+              <div class="chip-grid">
+                ${CONTRIBUTION_CHIPS.map(c => `<span class="chip">${c.ico ? `<span class="ico" aria-hidden="true">${c.ico}</span>` : ""}${escapeHtml(t(c))}</span>`).join("")}
+              </div>
+            </div>`;
+          }
+
+          // — Contribution usage page (what to do when it runs out) —
+          if (it.type === "contributionUsage") {
+            const steps = [
+              { ico: "🛒", de: "Wenn du ohnehin einkaufst, bring das Produkt einfach mit (kauf es selbst ein).", en: "If you happen to be grocery shopping anyway, just bring the item along (buy it yourself)." },
+              { ico: "💬", de: "Oder schreib in die Gruppe, dass jemand es bitte beim nächsten Einkauf mitbringt.", en: "Or write in the group chat that someone should bring it along on their next grocery run." },
+              { ico: "📱", de: "Kaufst du es selbst, trage es auf Splitwise ein (Stockwerkskasse).", en: "If you buy it yourself, log it on Splitwise (floor fund)." }
+            ];
+            return `<div class="step-content">
+              <p class="step-label">${isDe() ? "Sonstiges" : "Miscellaneous"}</p>
+              <h1>${isDe() ? "Wenn etwas leer ist" : "When something runs out"}</h1>
+              <p class="lead">${isDe()
+                ? "Folgende Optionen hast du:" : "You have the following options:"}</p>
+              <div class="action-list">
+                ${steps.map((s, i) => `<div class="action-step">
+                  <span class="action-num" aria-hidden="true">${i + 1}</span>
+                  <span><span aria-hidden="true" style="margin-right:.4rem;">${s.ico}</span>${escapeHtml(t(s))}</span>
+                </div>`).join("")}
+              </div>
+              ${CONFIG.splitwiseLink && !CONFIG.splitwiseLink.includes("DEINE-GROUP-ID") ? `<a class="splitwise-btn" href="${CONFIG.splitwiseLink}" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 13.5c2.5 0 4.5-2 4.5-4.5S11 4.5 8.5 4.5 4 6.5 4 9s2 4.5 4.5 4.5zM8.5 15C5.46 15 3 17.46 3 20.5V21h11v-.5c0-3.04-2.46-5.5-5.5-5.5z"/></svg>
+                <span>${isDe() ? "Zur Splitwise-Gruppe" : "Open the Splitwise group"}</span>
+              </a>` : ""}
+            </div>`;
+          }
+
+          // — Regular info item (icon + text + images) —
           const imgs = (it.images || []).map(img => `
             <figure>
               <img src="${escapeHtml(img.src)}" alt="${escapeHtml(t(img.alt))}" class="${img.type}" loading="lazy">
               <figcaption>${escapeHtml(t(img.alt))}</figcaption>
             </figure>`).join("");
           return `<div class="step-content">
-            <p class="step-label">${isDe() ? "Zusätzliches" : "Additional info"}</p>
+            <p class="step-label">${isDe() ? "Sonstiges" : "Miscellaneous"}</p>
             <div class="card${it.icon ? " card-row" : ""}">
               ${it.icon ? `<div class="flow-ico" aria-hidden="true">${it.icon}</div>` : ""}
               <p class="rule-text">${escapeHtml(t(it))}</p>
@@ -688,7 +842,7 @@
 
       const app = document.getElementById("app");
       const step = STEPS[currentStep];
-      app.innerHTML = `<section class="step active">${stepHtml(step)}</section>`;
+      app.innerHTML = `<section class="step active ${secClass(step)}">${stepHtml(step)}</section>`;
 
       // Language toggle top right (not on the language-selection step)
       const toggle = document.getElementById("lang-toggle");
