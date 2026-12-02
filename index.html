@@ -415,8 +415,8 @@
         {
           id: "rule-1",
           icon: "🍽️",
-          de: "Dreckiges Geschirr nach dem Essen direkt abspülen.",
-          en: "Wash dirty dishes immediately after eating.",
+           de: "Dreckiges Geschirr nach dem Essen direkt abspülen. Das Abflusssieb des Spülbeckens reinigen und die Essensreste in den Biomüll geben.",
+           en: "Wash dirty dishes immediately after eating. Clean the sink drain strainer and put the food scraps in the organic waste bin.",
           images: []
         },
         {
@@ -514,8 +514,8 @@
             de: "Wie ist es mit den Geschirrtüchern?",
             en: "How do dish towels work here?",
             options: {
-              de: ["Alle teilen sich ein Tuch", "Jede Person nutzt ihr eigenes Tuch", "Tücher sind verboten", "Nur am Küchendiensttag Tücher"],
-              en: ["Everyone shares one towel", "Each person uses their own towel", "Towels are not allowed", "Towels only on duty days"]
+              de: ["Alle teilen sich ein Tuch", "Jede Person nutzt ihr eigenes Tuch", "Tücher sind verboten", "Jeden Tag wird ein neues gemeinsames Tuch ausgelegt"],
+              en: ["Everyone shares one towel", "Each person uses their own towel", "Towels are not allowed", "A new shared towel is put out every day"]
             },
             correct: 1
           },
@@ -698,7 +698,7 @@
           if (r.icon) cls.push("card-row");
           if (r.important) cls.push("important");
           return `<div class="step-content">
-            <p class="step-label">${isDe() ? "Regel" : "Rule"} ${step.idx + 1} von ${CONFIG.rules.length}</p>
+            <p class="step-label">${isDe() ? "Regel" : "Rule"} ${step.idx + 1} ${isDe() ? "von" : "of"} ${CONFIG.rules.length}</p>
             ${r.important ? `<div class="card important">${badge}<div class="card-row">${r.icon ? `<div class="flow-ico" aria-hidden="true">${r.icon}</div>` : ""}<p class="rule-text">${escapeHtml(t(r))}</p></div></div>`
                           : `<div class="${cls.join(" ")}">${inner}</div>`}
             ${imgs ? `<div class="step-imgs">${imgs}</div>` : ""}
@@ -719,8 +719,8 @@
               </div>
               <div class="card">
                 <p class="rule-text" style="text-align:center;">${isDe()
-                  ? "Davon werden gemeinschaftlich die unten stehenden Lebensmittel und Utensilien bezahlt."
-                  : "This covers the shared food items and supplies listed below."}</p>
+                  ? "Davon werden gemeinschaftlich die unten stehenden Lebensmittel und Utensilien bezahlt. Du bekommst Bescheid, wenn der Beitrag eingezogen wird."
+                  : "This covers the shared food items and supplies listed below. You'll be notified before the contribution is due."}</p>
               </div>
               <p class="step-label" style="margin-top:.3rem;">${isDe() ? "Dafür gibt es" : "What it covers"}</p>
               <div class="chip-grid">
@@ -825,7 +825,7 @@
             feedback = `<p class="quiz-hint">${isDe() ? "Wähle eine Antwort." : "Choose an answer."}</p>`;
           }
           return `<div class="step-content">
-            <p class="step-label">${isDe() ? "Frage" : "Question"} ${qi + 1} von ${(CONFIG.quiz.questions || []).length}</p>
+            <p class="step-label">${isDe() ? "Frage" : "Question"} ${qi + 1} ${isDe() ? "von" : "of"} ${(CONFIG.quiz.questions || []).length}</p>
             <p class="rule-text" style="text-align:center;">${escapeHtml(t(q))}</p>
             <div class="quiz-options">${options}</div>
             ${feedback}
