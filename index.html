@@ -404,8 +404,9 @@
   <script>
     const CONFIG = {
       whatsappLinks: {
-        total: "https://chat.whatsapp.com/FG7keAo2K9M5RNFWP4bm0l?s=cl&p=i&iam=2",
+        stockwerk: "https://chat.whatsapp.com/FG7keAo2K9M5RNFWP4bm0l?s=cl&p=i&iam=2",
         small: "https://chat.whatsapp.com/Cn4FbJ06JAC0OyiBEiHohc?s=cl&p=i&iam=2",
+        large: "https://chat.whatsapp.com/Fh7lf3W5CyiBlZorgkYI0M",
       },
       splitwiseLink: "https://www.splitwise.com/join/DKZsyoottxs+1le42w?v=s",
       siteTitle: { de: "Küchenregeln – Wohnheim", en: "Kitchen Rules – Dorm" },
@@ -601,14 +602,17 @@
     let kitchen = null;   // "total" | "small" – null = noch nicht gewählt
 
     function getWhatsappLinks() {
-      const total = { label: { de: "WhatsApp-Gruppe", en: "WhatsApp group" }, href: CONFIG.whatsappLinks.total };
+      const stockwerk = { label: { de: "WhatsApp Stockwerksgruppe", en: "WhatsApp floor group" }, href: CONFIG.whatsappLinks.stockwerk };
       if (kitchen === "small") {
         return [
-          total,
-          { label: { de: "WhatsApp-Gruppe", en: "WhatsApp group" }, href: CONFIG.whatsappLinks.small },
+          stockwerk,
+          { label: { de: "WhatsApp Kleine Küche", en: "WhatsApp small kitchen" }, href: CONFIG.whatsappLinks.small },
         ];
       }
-      return [ total ];
+      return [
+        stockwerk,
+        { label: { de: "WhatsApp Große Küche", en: "WhatsApp big kitchen" }, href: CONFIG.whatsappLinks.large },
+      ];
     }
 
     // ── Helpers ──
@@ -841,7 +845,7 @@
               <div class="hero-emoji">🎉</div>
               <h1>${isDe() ? "Bestanden!" : "Passed!"}</h1>
               <p class="lead">${scoreLine}</p>
-              <div style="width:100%; display:flex; flex-direction:column; gap:.85rem; align-items:stretch;">
+              <div style="width:100%; display:flex; flex-direction:column; gap:.85rem; align-items:center;">
                 ${!kitchen ? `<button class="kitchen-choice" data-kitchen="total">
                   <span class="kitchen-ico" aria-hidden="true">🏛️</span>
                   <span class="kitchen-txt"><strong>${isDe() ? "Große Küche" : "Big kitchen"}</strong></span>
